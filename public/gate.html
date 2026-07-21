@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Private</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  /* deliberately unbranded — this page must not identify or represent any business */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f2f2f0; color: #222;
+    min-height: 100svh; display: grid; place-items: center; padding: 2rem 1rem;
+  }
+  .panel {
+    width: 100%; max-width: 380px;
+    background: #fff; border: 1px solid #e3e3e0; border-radius: 10px;
+    padding: 2.2rem; text-align: center;
+  }
+  .lock { font-size: 1.6rem; margin-bottom: .8rem; }
+  h1 { font-size: 1.05rem; font-weight: 600; margin-bottom: .4rem; }
+  .note { color: #666; font-size: .88rem; line-height: 1.55; margin-bottom: 1.5rem; }
+  input[type="password"] {
+    width: 100%; padding: .7rem .85rem;
+    border: 1px solid #ccc; border-radius: 8px;
+    font: inherit; font-size: .92rem; background: #fafafa;
+  }
+  input:focus { outline: none; border-color: #888; box-shadow: 0 0 0 3px rgba(0,0,0,.06); }
+  button {
+    margin-top: 1rem; width: 100%;
+    background: #333; color: #fff;
+    border: 0; border-radius: 8px; padding: .8rem;
+    font: inherit; font-weight: 600; font-size: .92rem; cursor: pointer;
+  }
+  button:hover { background: #111; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .msg { margin-top: .9rem; font-size: .85rem; min-height: 1.2em; }
+  .msg.err { color: #b3261e; }
+</style>
+</head>
+<body>
+<main class="panel">
+  <div class="lock" aria-hidden="true">🔒</div>
+  <h1>Private access only</h1>
+  <p class="note">This site is private. If you’ve been given a password, enter it below to continue.</p>
+
+  <form id="gateForm" autocomplete="off">
+    <label for="password" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Password</label>
+    <input type="password" id="password" name="password" placeholder="Password" autocomplete="current-password" required autofocus>
+    <button type="submit" id="gateBtn">Continue</button>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </form>
+</main>
+
+<script>
+  // Verifies against the server when available; falls back to a hash
+  // comparison on static hosting.
+  var GATE_KEY = 'am_site';
+  var GATE_HASH = 'ee8eaeb334ee62e916dcceefec610da6415079ede1334bc4697cb4d057b50a64';
+
+  var form = document.getElementById('gateForm');
+  var btn = document.getElementById('gateBtn');
+  var msg = document.getElementById('msg');
+  var pw = document.getElementById('password');
+
+  function nextUrl() {
+    var next = new URLSearchParams(location.search).get('next') || '/';
+    // same-origin paths only
+    if (next.charAt(0) !== '/' || next.charAt(1) === '/') next = '/';
+    return next;
+  }
+
+  async function sha256(text) {
+    var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  async function verify(password) {
+    try {
+      var res = await fetch('/api/admin-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: password }),
+      });
+      if (res.ok) return true;
+      if (res.status === 401) return false;
+    } catch (e) { /* no server — fall through to hash check */ }
+    return (await sha256(password)) === GATE_HASH;
+  }
+
+  // already unlocked in this browser? go straight in
+  try { if (localStorage.getItem(GATE_KEY) === GATE_HASH) location.replace(nextUrl()); } catch (e) {}
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    btn.disabled = true;
+    msg.textContent = '';
+    msg.className = 'msg';
+    if (await verify(pw.value)) {
+      try { localStorage.setItem(GATE_KEY, GATE_HASH); } catch (err) {}
+      location.replace(nextUrl());
+      return;
+    }
+    msg.textContent = 'Incorrect password.';
+    msg.className = 'msg err';
+    btn.disabled = false;
+    pw.select();
+  });
+</script>
+</body>
+</html>

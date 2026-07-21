@@ -37,7 +37,17 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: 0 }));
 
+// /admin is the login page; the actual admin tools live on the dashboard behind it
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
+app.get('/admin-dashboard', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin-dashboard.html')));
+
+// admin auth check — used by the login page and to gate the dashboard on load.
+// (The upload/delete routes below still re-check the password themselves — that's
+//  the real security boundary; this just drives the login UX.)
+app.post('/api/admin-login', (req, res) => {
+  if ((req.body.password || '') === ADMIN_PASSWORD) return res.json({ ok: true });
+  res.status(401).json({ ok: false, error: 'Incorrect password.' });
+});
 
 // the gallery moved into the Experience page — keep old links working
 app.get('/gallery.html', (req, res) => res.redirect(301, '/experience.html'));

@@ -3,11 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- site gate: private access only — delete this one script line (and gate.html) to open the site to the public -->
+<script>(function(){try{if(localStorage.getItem('am_site')==='ee8eaeb334ee62e916dcceefec610da6415079ede1334bc4697cb4d057b50a64')return}catch(e){}location.replace('/gate.html?next='+encodeURIComponent(location.pathname+location.search+location.hash))})();</script>
 <title>The Artisan Market of Naples — Naples' Only Indoor Artisan Market</title>
 <meta name="description" content="The only indoor artisan market in Naples, FL. Watch live artists at work and shop food, paintings, textiles, oils, clothing, jewelry and one-of-a-kind pieces. Open Wednesday – Sunday at 8793 Tamiami Trail E.">
 <meta property="og:title" content="The Artisan Market of Naples">
 <meta property="og:description" content="Naples' only indoor artisan market — live artists, handmade goods, food, classes & events. Open Wed–Sun.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://artisanmarketnaples.netlify.app/">
+<meta property="og:site_name" content="The Artisan Market of Naples">
+<meta property="og:image" content="https://artisanmarketnaples.netlify.app/images/og-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="The Artisan Market of Naples — the A·M marquee letters lit with warm bulbs">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Artisan Market of Naples">
+<meta name="twitter:description" content="Naples' only indoor artisan market — live artists, handmade goods, food, classes & events. Open Wed–Sun.">
+<meta name="twitter:image" content="https://artisanmarketnaples.netlify.app/images/og-card.jpg">
+<meta name="twitter:image:alt" content="The Artisan Market of Naples — the A·M marquee letters lit with warm bulbs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -64,9 +78,20 @@
   <div class="hero__bg" aria-hidden="true">
     <div class="hero__blob hero__blob--1"></div>
     <div class="hero__blob hero__blob--2"></div>
-    <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="images/am-marquee-real.jpg">
-      <source src="images/am-marquee-loop.mp4" type="video/mp4">
-    </video>
+    <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="images/am-marquee-real.jpg"></video>
+    <script>
+      // portrait screens get the taller 9:16 cut so the full A·M marquee stays
+      // visible; landscape/desktop keeps the original video untouched.
+      (function () {
+        var v = document.querySelector('.hero__video');
+        if (matchMedia('(max-aspect-ratio: 4/5)').matches) {
+          v.poster = 'images/am-marquee-real-portrait.jpg';
+          v.src = 'images/am-marquee-loop-portrait.mp4';
+        } else {
+          v.src = 'images/am-marquee-loop.mp4';
+        }
+      })();
+    </script>
     <div class="hero__scrim"></div>
     <div class="hero__grain"></div>
   </div>

@@ -291,12 +291,15 @@ body.hero-in [data-hero="7"] { transition-delay: .95s; }
 
 .hero__scroll {
   position: absolute;
-  bottom: 2.2rem; left: 50%;
+  bottom: 1.4rem; left: 50%;
   transform: translateX(-50%);
 }
+/* line stays inside the hero's reserved bottom padding (4.5rem) so it can
+   never overlap the meta text, even when it wraps on tall phones:
+   1.4rem (22px) + 40px line = 62px top edge < 72px content floor */
 .hero__scroll-line {
   display: block;
-  width: 1.5px; height: 56px;
+  width: 1.5px; height: 40px;
   background: linear-gradient(var(--ink), transparent);
   animation: scrollPulse 2.2s ease-in-out infinite;
 }
