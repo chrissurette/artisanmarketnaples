@@ -11,11 +11,18 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- hero entrance ---------- */
-  window.addEventListener('load', () => {
-    requestAnimationFrame(() => document.body.classList.add('hero-in'));
-  });
-  // fallback in case load already fired or hangs on a slow font
-  setTimeout(() => document.body.classList.add('hero-in'), 900);
+  // Anchor the choreography to the first PAINTED frame, not wall-clock timers.
+  // On a cold cache the old load/900ms timers fired while render was still
+  // blocked (fonts CSS), so the staggered entrance played invisibly and the
+  // first visible frame "popped" fully-loaded. Double-rAF only resolves once
+  // the browser is actually producing frames.
+  const beginHero = () => document.body.classList.add('hero-in');
+  const afterFirstPaint = (cb) => requestAnimationFrame(() => requestAnimationFrame(cb));
+  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 700))])
+    .then(() => afterFirstPaint(beginHero));
+  // absolute fallback — never leave the hero (or the boot curtain) stuck
+  setTimeout(beginHero, 2500);
 
   /* ---------- scroll reveals ---------- */
   const revealEls = document.querySelectorAll('[data-reveal]');

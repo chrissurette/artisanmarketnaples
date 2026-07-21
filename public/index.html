@@ -24,7 +24,10 @@
 <meta name="twitter:image:alt" content="The Artisan Market of Naples — the A·M marquee letters lit with warm bulbs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- fonts load async so a cold cache never blocks first paint (display=swap handles the swap) -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Inter:wght@400;500;600&display=swap"></noscript>
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
 <script type="application/ld+json">
@@ -52,6 +55,10 @@
 </script>
 </head>
 <body>
+
+<!-- boot curtain: cream cover from first paint, fades out when the hero entrance
+     starts; the pulsing dots only appear if loading takes longer than ~.6s -->
+<div class="boot" aria-hidden="true"><span></span><span></span><span></span></div>
 
 <!-- ======================= NAV ======================= -->
 <header class="nav" id="nav">
