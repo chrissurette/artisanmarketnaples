@@ -47,6 +47,15 @@ a { color: inherit; }
 [data-reveal="up"]    { transform: translateY(48px); }
 [data-reveal].in-view { opacity: 1; transform: none; }
 
+/* phones: quicker, shorter reveals — long fades read as "blank page" when
+   sections stack into one tall column */
+@media (max-width: 700px) {
+  [data-reveal] { transition-duration: .55s, .65s; }
+  [data-reveal="left"]  { transform: translateX(-32px); }
+  [data-reveal="right"] { transform: translateX(32px); }
+  [data-reveal="up"]    { transform: translateY(26px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   [data-reveal], [data-hero] { opacity: 1 !important; transform: none !important; transition: none !important; }

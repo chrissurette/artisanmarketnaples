@@ -34,7 +34,10 @@
           }
         });
       },
-      { threshold: 0.18, rootMargin: '0px 0px -8% 0px' }
+      // threshold is a fraction of the ELEMENT — a high value stalls on blocks
+      // taller than a phone screen (user scrolls into blank space waiting for
+      // 18% to show). Fire as soon as a sliver clears the bottom edge instead.
+      { threshold: 0.01, rootMargin: '0px 0px -8% 0px' }
     );
     revealEls.forEach((el) => io.observe(el));
   } else {
