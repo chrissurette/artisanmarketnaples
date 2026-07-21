@@ -1,0 +1,37 @@
+# The Artisan Market of Naples — Netlify configuration
+# Static deploy: everything the site needs lives in /public.
+
+[build]
+  publish = "public"
+  # no build step — plain HTML/CSS/JS
+
+# the gallery moved into the Experience page — keep old links working
+[[redirects]]
+  from = "/gallery.html"
+  to = "/experience.html"
+  status = 301
+
+# pretty URL for the admin page (matches the Express route)
+[[redirects]]
+  from = "/admin"
+  to = "/admin.html"
+  status = 200
+
+# long cache for heavy media (photos, flyers, hero video); HTML stays fresh
+[[headers]]
+  for = "/images/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# sensible security headers
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

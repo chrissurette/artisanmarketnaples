@@ -1,0 +1,162 @@
+/* The Artisan Market of Naples — front-end behavior
+   - staggered hero entrance
+   - IntersectionObserver scroll reveals (slide in from left / right / below)
+   - lazy images, lazy Google Maps embed
+   - animated stat counters
+   - admin-managed "current event" section
+*/
+(() => {
+  'use strict';
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- hero entrance ---------- */
+  window.addEventListener('load', () => {
+    requestAnimationFrame(() => document.body.classList.add('hero-in'));
+  });
+  // fallback in case load already fired or hangs on a slow font
+  setTimeout(() => document.body.classList.add('hero-in'), 900);
+
+  /* ---------- scroll reveals ---------- */
+  const revealEls = document.querySelectorAll('[data-reveal]');
+  revealEls.forEach((el) => {
+    const delay = el.dataset.delay;
+    if (delay) el.style.setProperty('--reveal-delay', `${delay}ms`);
+  });
+
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target); // reveal once, stay in place
+          }
+        });
+      },
+      { threshold: 0.18, rootMargin: '0px 0px -8% 0px' }
+    );
+    revealEls.forEach((el) => io.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('in-view'));
+  }
+
+  /* ---------- animated counters ---------- */
+  const counters = document.querySelectorAll('[data-count]');
+  const runCounter = (el) => {
+    const target = parseInt(el.dataset.count, 10);
+    const dur = 1200;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / dur, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    const cio = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          runCounter(entry.target);
+          cio.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    counters.forEach((el) => cio.observe(el));
+  } else {
+    counters.forEach((el) => (el.textContent = el.dataset.count));
+  }
+
+  /* ---------- lazy images (data-src) ---------- */
+  const lazyImgs = document.querySelectorAll('img[data-src]');
+  const loadImg = (img) => {
+    img.src = img.dataset.src;
+    img.addEventListener('load', () => img.classList.add('is-loaded'), { once: true });
+    img.addEventListener('error', () => img.remove(), { once: true }); // placeholder art stays
+  };
+  if ('IntersectionObserver' in window) {
+    const lio = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          loadImg(entry.target);
+          lio.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '300px' });
+    lazyImgs.forEach((img) => lio.observe(img));
+  } else {
+    lazyImgs.forEach(loadImg);
+  }
+
+  /* ---------- lazy Google Maps embed ---------- */
+  const mapFrame = document.getElementById('mapFrame');
+  if (mapFrame) {
+    const injectMap = () => {
+      const iframe = document.createElement('iframe');
+      iframe.src = 'https://www.google.com/maps?q=8793+Tamiami+Trail+E,+Naples,+FL+34113&output=embed';
+      iframe.title = 'Map to The Artisan Market of Naples — 8793 Tamiami Trail E';
+      iframe.loading = 'lazy';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      iframe.allowFullscreen = true;
+      iframe.addEventListener('load', () => {
+        const ph = mapFrame.querySelector('.visit__map-placeholder');
+        if (ph) ph.remove();
+      });
+      mapFrame.appendChild(iframe);
+    };
+    if ('IntersectionObserver' in window) {
+      const mio = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          injectMap();
+          mio.disconnect();
+        }
+      }, { rootMargin: '400px' });
+      mio.observe(mapFrame);
+    } else {
+      injectMap();
+    }
+  }
+
+  /* ---------- nav ---------- */
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 30);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const toggle = document.getElementById('navToggle');
+  const links = document.getElementById('navLinks');
+  if (toggle && links) {
+    toggle.addEventListener('click', () => {
+      const open = links.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    links.querySelectorAll('a').forEach((a) =>
+      a.addEventListener('click', () => {
+        links.classList.remove('is-open');
+        toggle.setAttribute('aria-expanded', 'false');
+      })
+    );
+  }
+
+  /* ---------- current event (admin-managed) ---------- */
+  fetch('/api/current-event')
+    .then((r) => r.json())
+    .then((data) => {
+      if (!data.exists) return;
+      const section = document.getElementById('current');
+      const img = document.getElementById('currentEventImg');
+      const title = document.getElementById('currentEventTitle');
+      const caption = document.getElementById('currentEventCaption');
+      img.src = data.imageUrl;
+      if (data.title) title.textContent = data.title;
+      caption.textContent = data.caption || 'Happening now at The Artisan Market — come see what our makers are up to this week.';
+      section.hidden = false;
+    })
+    .catch(() => { /* static hosting without the API — section stays hidden */ });
+
+  /* ---------- footer year ---------- */
+  const year = document.getElementById('year');
+  if (year) year.textContent = new Date().getFullYear();
+})();
