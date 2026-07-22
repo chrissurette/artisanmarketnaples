@@ -19,12 +19,14 @@
   const beginHero = () => {
     if (document.body.classList.contains('hero-in')) return;
     document.body.classList.add('hero-in');
-    // Start the hero video download only after the choreography has finished
-    // (last element lands at ~1.85s). Its ~3MB download + decoder spin-up were
-    // freezing the later transitions (sub/buttons/meta) on mobile connections.
-    // The poster is frame 0 of the loop, so the handoff is invisible.
+    // Start the hero video one beat after the entrance begins, so the sign is
+    // already flickering while the text settles in. (The old 2.2s delay guarded
+    // against decoder spin-up freezing the choreography, but that stall was
+    // root-caused to the blurred blobs — with those gradient-only, spin-up
+    // measures ~100ms with no dropped frames on an iPhone.) The poster is
+    // frame 0 of the loop, so the handoff is invisible whenever it lands.
     const v = document.querySelector('.hero__video');
-    if (v && v.dataset.src) setTimeout(() => { v.src = v.dataset.src; }, 2200);
+    if (v && v.dataset.src) setTimeout(() => { v.src = v.dataset.src; }, 300);
   };
   const afterFirstPaint = (cb) => requestAnimationFrame(() => requestAnimationFrame(cb));
   // Wait for the REAL fonts before starting the entrance, so the font-swap
