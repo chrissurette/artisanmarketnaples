@@ -47,8 +47,10 @@
   ])).catch(() => {});
   Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1800))])
     .then(() => afterFirstPaint(beginHero));
-  // absolute fallback — never leave the hero (or the boot curtain) stuck
-  setTimeout(beginHero, 2500);
+  // absolute fallback — never leave the hero (or the boot curtain) stuck.
+  // Paint-anchored like the main path: if first paint is still pending at
+  // 2.5s the entrance must not start (and partially play out) invisibly.
+  setTimeout(() => afterFirstPaint(beginHero), 2500);
 
   /* ---------- scroll reveals ---------- */
   const revealEls = document.querySelectorAll('[data-reveal]');
