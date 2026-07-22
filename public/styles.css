@@ -176,19 +176,24 @@ body.hero-in .boot {
   gap: 1rem;
 }
 .nav__brand { display: flex; align-items: center; gap: .8rem; text-decoration: none; }
+/* the full-name wordmark scales with the viewport so it never wraps or clips:
+   width-driven (the SVG keeps its own aspect), capped for big screens and
+   floored well inside what a 320px phone can host next to the hamburger */
 .nav__marquee {
-  height: 34px;
-  width: auto;
+  width: min(62vw, 330px);
+  height: auto;
   display: block;
   transition: transform .4s var(--ease-out), filter .4s;
 }
+@media (min-width: 861px) {
+  /* desktop: the link row needs its room — clamp against the free space */
+  .nav__marquee { width: clamp(240px, 26vw, 330px); }
+}
 .nav__brand:hover .nav__marquee {
-  transform: scale(1.06) rotate(-2deg);
+  transform: scale(1.04) rotate(-1deg);
   filter: drop-shadow(0 0 7px rgba(232, 160, 32, .55));
 }
-.nav__marquee--footer { height: 42px; }
-.nav__brand-name { font-family: var(--font-display); font-size: 1.02rem; }
-.nav__brand-name em { color: var(--terracotta); }
+.nav__marquee--footer { width: min(100%, 340px); }
 .nav__links { display: flex; align-items: center; gap: 1.8rem; }
 .nav__links a {
   text-decoration: none;
@@ -687,11 +692,16 @@ body.hero-in [data-hero="7"] { transition-delay: .95s; }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: .3rem 1.2rem;
   font-size: .78rem;
   color: rgba(250, 245, 238, .5);
 }
 .footer__admin { text-decoration: none; }
 .footer__admin:hover { color: #e9c46a; }
+/* builder credit — deliberately quieter than the rest of the bar */
+.footer__credit { text-decoration: none; color: rgba(250, 245, 238, .38); }
+.footer__credit:hover { color: #e9c46a; }
 
 /* ---------- experience page: cinematic hero + photo pillars ---------- */
 .xhero {
@@ -1238,7 +1248,6 @@ body.hero-in [data-hero="7"] { transition-delay: .95s; }
 }
 
 @media (max-width: 720px) {
-  .nav__brand-name { display: none; }
   .event { grid-template-columns: 1fr; gap: .7rem; }
   .cards { grid-template-columns: 1fr; }
   .gallery__grid { grid-template-columns: 1fr; }
