@@ -24,12 +24,28 @@
     // freezing the later transitions (sub/buttons/meta) on mobile connections.
     // The poster is frame 0 of the loop, so the handoff is invisible.
     const v = document.querySelector('.hero__video');
-    if (v && v.dataset.src) setTimeout(() => { v.src = v.dataset.src; }, 1900);
+    if (v && v.dataset.src) setTimeout(() => { v.src = v.dataset.src; }, 2200);
   };
   const afterFirstPaint = (cb) => requestAnimationFrame(() => requestAnimationFrame(cb));
-  const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  // wait for fonts (capped) so the font-swap reflow doesn't land mid-entrance
-  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1500))])
+  // Wait for the REAL fonts before starting the entrance, so the font-swap
+  // reflow can't freeze it mid-flight. document.fonts.ready alone is useless
+  // here: with the fonts CSS loading async there are zero pending font loads
+  // at script time, so it resolves instantly and the entrance starts too
+  // early. Instead: wait for the fonts stylesheet to apply, then explicitly
+  // load the faces we use — all capped so a fonts outage can't stall the page.
+  const fontCss = document.querySelector('link[rel="stylesheet"][href*="fonts.googleapis"]');
+  const fontCssReady = new Promise((resolve) => {
+    if (!fontCss || fontCss.media === 'all') return resolve();
+    fontCss.addEventListener('load', resolve, { once: true });
+    fontCss.addEventListener('error', resolve, { once: true });
+  });
+  const fontsReady = fontCssReady.then(() => Promise.all([
+    document.fonts.load('380 1rem "Fraunces"'),
+    document.fonts.load('italic 380 1rem "Fraunces"'),
+    document.fonts.load('400 1rem "Inter"'),
+    document.fonts.load('600 1rem "Inter"'),
+  ])).catch(() => {});
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1800))])
     .then(() => afterFirstPaint(beginHero));
   // absolute fallback — never leave the hero (or the boot curtain) stuck
   setTimeout(beginHero, 2500);

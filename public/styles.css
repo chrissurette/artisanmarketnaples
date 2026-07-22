@@ -288,7 +288,10 @@ body.hero-in .boot {
   letter-spacing: -.015em;
 }
 .hero__title em { font-style: italic; color: var(--terracotta); }
-.hero__line { display: block; overflow: hidden; }
+/* the mask needs extra room below the baseline or tight line-height (1.06)
+   clips Fraunces descenders (the y in "only"); the negative margin keeps the
+   visual line spacing identical */
+.hero__line { display: block; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
 .hero__line > span { display: block; }
 .hero__sub {
   max-width: 620px;
@@ -317,7 +320,7 @@ body.hero-in .boot {
   transform: translateY(34px);
   transition: opacity .9s var(--ease-out), transform 1s var(--ease-out);
 }
-.hero__line > span { transform: translateY(110%); transition: transform 1.1s var(--ease-out); }
+.hero__line > span { transform: translateY(120%); transition: transform 1.1s var(--ease-out); }
 .hero__line { opacity: 1; transform: none; }
 body.hero-in [data-hero] { opacity: 1; transform: none; }
 body.hero-in .hero__line > span { transform: none; }
