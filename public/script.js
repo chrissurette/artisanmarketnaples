@@ -16,10 +16,20 @@
   // blocked (fonts CSS), so the staggered entrance played invisibly and the
   // first visible frame "popped" fully-loaded. Double-rAF only resolves once
   // the browser is actually producing frames.
-  const beginHero = () => document.body.classList.add('hero-in');
+  const beginHero = () => {
+    if (document.body.classList.contains('hero-in')) return;
+    document.body.classList.add('hero-in');
+    // Start the hero video download only after the choreography has finished
+    // (last element lands at ~1.85s). Its ~3MB download + decoder spin-up were
+    // freezing the later transitions (sub/buttons/meta) on mobile connections.
+    // The poster is frame 0 of the loop, so the handoff is invisible.
+    const v = document.querySelector('.hero__video');
+    if (v && v.dataset.src) setTimeout(() => { v.src = v.dataset.src; }, 1900);
+  };
   const afterFirstPaint = (cb) => requestAnimationFrame(() => requestAnimationFrame(cb));
   const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 700))])
+  // wait for fonts (capped) so the font-swap reflow doesn't land mid-entrance
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1500))])
     .then(() => afterFirstPaint(beginHero));
   // absolute fallback — never leave the hero (or the boot curtain) stuck
   setTimeout(beginHero, 2500);

@@ -85,17 +85,21 @@
   <div class="hero__bg" aria-hidden="true">
     <div class="hero__blob hero__blob--1"></div>
     <div class="hero__blob hero__blob--2"></div>
-    <video class="hero__video" autoplay muted loop playsinline preload="auto" poster="images/am-marquee-real.jpg"></video>
+    <video class="hero__video" autoplay muted loop playsinline></video>
     <script>
-      // portrait screens get the taller 9:16 cut so the full A·M marquee stays
-      // visible; landscape/desktop keeps the original video untouched.
+      // Pick the right cut for the screen shape (portrait gets the taller 9:16
+      // reframe) but only STAGE it — script.js starts the actual download after
+      // the hero choreography finishes, so ~3MB of video never competes with the
+      // entrance animations on mobile connections. Setting the poster here (and
+      // not in markup) also means each device downloads exactly one poster.
       (function () {
         var v = document.querySelector('.hero__video');
         if (matchMedia('(max-aspect-ratio: 4/5)').matches) {
           v.poster = 'images/am-marquee-real-portrait.jpg';
-          v.src = 'images/am-marquee-loop-portrait.mp4';
+          v.dataset.src = 'images/am-marquee-loop-portrait.mp4';
         } else {
-          v.src = 'images/am-marquee-loop.mp4';
+          v.poster = 'images/am-marquee-real.jpg';
+          v.dataset.src = 'images/am-marquee-loop.mp4';
         }
       })();
     </script>
