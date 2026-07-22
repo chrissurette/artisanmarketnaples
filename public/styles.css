@@ -1246,13 +1246,24 @@ body.hero-in [data-hero="7"] { transition-delay: .95s; }
   .xpillar { aspect-ratio: 4/3.4; }
   .xdetail__grid { grid-template-columns: 1fr; }
   .xdetail__grid--flip .xdetail__media { order: 0; }
-  .epage__grid { grid-template-columns: 1fr; }
-  .epage__flyer { position: static; }
+  .epage { padding-top: 6.5rem; }
+  .epage__grid { grid-template-columns: 1fr; gap: 1.8rem; }
+  .epage__flyer { position: static; max-width: 280px; margin: 0 auto; }
   .epage__meta { grid-template-columns: 1fr; }
   .eform__row { grid-template-columns: 1fr; gap: 0; }
   .gitem--wide { grid-column: auto; }
   .gitem--wide img { aspect-ratio: 4/3; }
-  .lightbox { padding: 1rem; }
+  /* opened photo goes truly full-bleed: edge to edge, no frame around it */
+  .lightbox { padding: 0; }
+  .lightbox__fig { max-width: 100vw; max-height: none; }
+  .lightbox__fig img {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100svh;
+    object-fit: contain;
+    border-radius: 0;
+    box-shadow: none;
+  }
   .lightbox__arrow { position: absolute; bottom: 1.2rem; }
   .lightbox__arrow--prev { left: 1.2rem; }
   .lightbox__arrow--next { right: 1.2rem; }
